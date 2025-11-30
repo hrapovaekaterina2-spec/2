@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Репетитор английского — Екатерина Храпова</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #fff9c4, #e1f5fe);
+      color: #2c3e50;
+      line-height: 1.6;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: #ff9800;
+      padding: 1rem 2rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    nav h1 {
+      color: white;
+      font-size: 1.5rem;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 1.1rem;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #1a237e;
+    }
+
+    main {
+      margin-top: 6rem;
+      padding: 2rem;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 3rem 1rem;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      max-width: 800px;
+      margin: 0 auto 3rem;
+    }
+
+    .hero h2 {
+      font-size: 2.5rem;
+      color: #ff5722;
+      margin-bottom: 1rem;
+    }
+
+    section {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    section h3 {
+      color: #1976d2;
+      margin-bottom: 1rem;
+      font-size: 1.8rem;
+    }
+
+    /* === КНОПКИ ГЕЙМИФИКАЦИИ === */
+    .game-section {
+      margin-top: 20px;
+    }
+
+    .game-btn {
+      padding: 12px 24px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 8px 8px 16px 0;
+      font-weight: bold;
+    }
+
+    #spinBtn {
+      background: #4caf50;
+      color: white;
+    }
+    #spinBtn:hover { background: #388e3c; }
+
+    #spinSlotBtn {
+      background: #e91e63;
+      color: white;
+    }
+    #spinSlotBtn:hover { background: #ad1457; }
+
+    /* === КОЛЕСО === */
+    #wheelContainer {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 20px;
+      position: relative;
+    }
+
+    #wheelWrapper {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin-bottom: 20px;
+    }
+
+    #wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      border: 6px solid #222;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.17, 0.98);
+      transform: rotate(0deg);
+    }
+
+    .sector {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      transform-origin: bottom right;
+    }
+
+    /* Стрелка */
+    #wheelWrapper::before {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 24px solid #ff3333;
+      z-index: 10;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+      max-width: 300px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .color-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+    }
+
+    #wheelResult {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      min-height: 28px;
+      text-align: center;
+      color: #d32f2f;
+    }
+
+    /* === СЛОТ === */
+    #slotMachine {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    #reels {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .reel {
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border: 3px solid #ff9800;
+      border-radius: 12px;
+      font-size: 2.5rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    #slotResult {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      text-align: center;
+      min-height: 28px;
+      color: #d32f2f;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: #5d4037;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+      .hero h2 {
+        font-size: 2rem;
+      }
+      #wheelWrapper {
+        width: 240px;
+        height: 240px;
+      }
+      .reel { width: 70px; height: 70px; font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <h1>🌟 Английский с Екатериной</h1>
+    <ul>
+      <li><a href="#about">Обо мне</a></li>
+      <li><a href="#courses">Курс</a></li>
+      <li><a href="#reviews">Отзывы</a></li>
+      <li><a href="#contact">Контакты</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <h2>Раскрой свой потенциал в английском!</h2>
+      <p>Профессиональные, дружелюбные и эффективные занятия, адаптированные под ваши цели.</p>
+    </div>
+
+    <section id="about">
+      <h3>Обо мне</h3>
+      <p>Привет! Меня зовут Екатерина Храпова, я сертифицированный преподаватель английского языка с опытом работы более 6 лет. Помогаю ученикам всех возрастов уверенно говорить по-английски, сдавать экзамены и получать удовольствие от изучения языка. Мои уроки — это живое общение, понятные объяснения и индивидуальный подход.</p>
+    </section>
+
+    <section id="courses">
+      <h3>Чему я обучаю</h3>
+      <ul>
+        <li>📚 Общий английский (от начинающего до продвинутого уровня)</li>
+        <li>🎓 Подготовка к IELTS, TOEFL и школьным экзаменам</li>
+        <li>💼 Деловой английский и собеседования на английском</li>
+        <li>👶 Занятия для детей и подростков</li>
+        <li>🌍 Онлайн и очные уроки (по договорённости)</li>
+      </ul>
+    </section>
+
+    <section id="reviews">
+      <h3>Отзывы учеников</h3>
+      <p>«Екатерина помогла мне повысить баллы по IELTS с 6.0 до 7.5 всего за три месяца. Уроки всегда насыщенные и мотивирующие!» — Мария</p>
+      <p>«Мой сын наконец-то полюбил английский — всё благодаря тёплому и творческому подходу Екатерины.» — Виктор</p>
+    </section>
+
+    <section id="contact">
+      <h3>Связаться со мной</h3>
+      <p>📧 Email: katerina.english@example.com<br>
+         💬 WhatsApp: +7 (999) 123-45-67<br>
+         🕒 График: Пн–Сб, 9:00–20:00</p>
+
+      <div class="game-section">
+        <button id="spinBtn" class="game-btn" onclick="showWheel()">🎡 Покрутить колесо удачи!</button>
+        <button id="spinSlotBtn" class="game-btn" onclick="startSlotMachine()">🎰 Испытать судьбу в слоте!</button>
+      </div>
+
+      <!-- КОЛЕСО -->
+      <div id="wheelContainer">
+        <div id="wheelWrapper">
+          <div id="wheel"></div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="color-dot" style="background:#FFD700;"></div>Полезная ПДФка</div>
+          <div class="legend-item"><div class="color-dot" style="background:#FF4444;"></div>Скидка 10% (первый месяц)</div>
+          <div class="legend-item"><div class="color-dot" style="background:#FFA500;"></div>Бесплатный урок</div>
+          <div class="legend-item"><div class="color-dot" style="background:#9C27B0;"></div>Скидка 10% на курс</div>
+          <div class="legend-item"><div class="color-dot" style="background:#000;"></div>ААААААВТОМОБИЛЬ</div>
+        </div>
+        <div id="wheelResult"></div>
+      </div>
+
+      <!-- СЛОТ -->
+      <div id="slotMachine">
+        <div id="reels">
+          <div class="reel" id="reel1">?</div>
+          <div class="reel" id="reel2">?</div>
+          <div class="reel" id="reel3">?</div>
+        </div>
+        <div id="slotResult"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2025 Екатерина Храпова — Английский с радостью и результатом!
+  </footer>
+
+  <script>
+    const prizes = [
+      { name: "Скидка на первый месяц 10%", emoji: "💸", color: "#FF4444" },
+      { name: "Бесплатный урок", emoji: "🎁", color: "#FFA500" },
+      { name: "Полезная ПДФка", emoji: "📄", color: "#FFD700" },
+      { name: "Скидка на курс 10%", emoji: "🏆", color: "#9C27B0" },
+      { name: "ААААААВТОМОБИЛЬ", emoji: "🚗", color: "#000000" }
+    ];
+
+    let hasSpunWheel = false;
+    let hasPlayedSlot = false;
+
+    // === КОЛЕСО ===
+    function showWheel() {
+      if (hasSpunWheel) return;
+      hasSpunWheel = true;
+      document.getElementById('spinBtn').style.display = 'none';
+      document.getElementById('wheelContainer').style.display = 'flex';
+
+      const wheel = document.getElementById('wheel');
+      const sectorAngle = 360 / prizes.length;
+      for (let i = 0; i < prizes.length; i++) {
+        const sector = document.createElement('div');
+        sector.className = 'sector';
+        sector.style.backgroundColor = prizes[i].color;
+        sector.style.transform = `rotate(${i * sectorAngle}deg) skew(${90 - sectorAngle}deg)`;
+        wheel.appendChild(sector);
+      }
+    }
+
+    document.getElementById('wheel').addEventListener('click', function() {
+      if (document.getElementById('wheelResult').textContent) return;
+
+      const winnerIndex = Math.floor(Math.random() * prizes.length);
+      const fullRotations = 5; // 5 полных оборотов
+      const sectorAngle = 360 / prizes.length;
+      // Центр сектора winnerIndex должен быть вверху (0°)
+      // Секторы идут по часовой → чтобы winnerIndex был вверху, надо повернуть колесо на:
+      const stopAngle = fullRotations * 360 + (winnerIndex * sectorAngle);
+      // Но так как колесо крутится по часовой, а CSS rotate — против, то вычитаем:
+      const finalRotation = -stopAngle;
+
+      this.style.transform = `rotate(${finalRotation}deg)`;
+
+      setTimeout(() => {
+        document.getElementById('wheelResult').textContent = `Вы выиграли: ${prizes[winnerIndex].name}!`;
+      }, 4000);
+    });
+
+    // === СЛОТ ===
+    function startSlotMachine() {
+      if (hasPlayedSlot) return;
+      hasPlayedSlot = true;
+      document.getElementById('spinSlotBtn').style.display = 'none';
+      document.getElementById('slotMachine').style.display = 'flex';
+
+      const reels = [
+        document.getElementById('reel1'),
+        document.getElementById('reel2'),
+        document.getElementById('reel3')
+      ];
+      let spins = 0;
+      const totalSpins = 20;
+      const spinInterval = setInterval(() => {
+        reels.forEach(reel => {
+          const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+          reel.textContent = randomPrize.emoji;
+        });
+        spins++;
+        if (spins >= totalSpins) {
+          clearInterval(spinInterval);
+          const finalPrize = prizes[Math.floor(Math.random() * prizes.length)];
+          reels.forEach(reel => reel.textContent = finalPrize.emoji);
+          document.getElementById('slotResult').textContent = `🎉 Поздравляем! Вы выиграли: ${finalPrize.name}!`;
+        }
+      }, 100);
+    }
+  </script>
+
+</body>
+</html>
